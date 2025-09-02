@@ -8,14 +8,24 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        ZStack {
+            if showOnboarding {
+                OnboardingView(showOnboarding: $showOnboarding)
+                    .transition(.opacity)
+            } else {
+                MainMenuView()
+                    .transition(.opacity)
+            }
         }
-        .padding()
+        .animation(.easeInOut(duration: 0.5), value: showOnboarding)
+        .onChange(of: showOnboarding) { newValue in
+            if !newValue {
+                UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
+            }
+        }
     }
 }
 
